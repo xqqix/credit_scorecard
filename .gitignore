@@ -12,3 +12,6 @@ env/
 
 # B 卡数据（暂不开源）
 data/taiwan_credit_default*.csv
+
+# 大文件（超 GitHub 100MB 限制，非本项目建模数据）
+data/creditcard.csv
