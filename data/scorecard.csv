@@ -1,72 +1,72 @@
 ﻿变量,箱,WOE,分值
-checking_account_status,A11,-0.7589,-16.9
-checking_account_status,A12,-0.4121,-9.18
-checking_account_status,A13,0.1136,2.53
-checking_account_status,A14,1.1761,26.19
-duration_months,"(12.0, 15.0]",0.4844,11.32
-duration_months,"(15.0, 24.0]",-0.1957,-4.57
-duration_months,"(24.0, 30.0]",-0.1291,-3.02
-duration_months,"(3.999, 12.0]",0.4915,11.49
-duration_months,"(30.0, 60.0]",-0.6266,-14.64
-credit_history,A30,-1.1182,-20.43
-credit_history,A31,-1.0464,-19.12
-credit_history,A32,-0.0784,-1.43
-credit_history,A33,-0.1364,-2.49
-credit_history,A34,0.695,12.7
-purpose,A40,-0.1711,-4.16
-purpose,A41,0.5443,13.23
-purpose,A410,-0.2461,-5.98
-purpose,A42,-0.1111,-2.7
-purpose,A43,0.3899,9.47
-purpose,A44,-0.0718,-1.74
-purpose,A45,-0.3543,-8.61
-purpose,A46,-0.8895,-21.61
-purpose,A48,0.2647,6.43
-purpose,A49,-0.2149,-5.22
-credit_amount,"(1248.2, 1919.0]",0.3347,4.84
-credit_amount,"(1919.0, 2788.8]",0.0238,0.34
-credit_amount,"(2788.8, 4738.0]",0.1747,2.53
-credit_amount,"(337.999, 1248.2]",-0.0665,-0.96
-credit_amount,"(4738.0, 15945.0]",-0.4084,-5.91
-savings_account,A61,-0.2964,-7.28
-savings_account,A62,-0.1013,-2.49
-savings_account,A63,0.6855,16.84
-savings_account,A64,0.9359,22.99
-savings_account,A65,0.8477,20.83
-employment_duration,A71,-0.6823,-13.5
-employment_duration,A72,-0.5745,-11.37
-employment_duration,A73,0.0772,1.53
-employment_duration,A74,0.5078,10.05
-employment_duration,A75,0.1942,3.84
-installment_rate,1,0.2836,10.96
-installment_rate,2,0.2097,8.1
-installment_rate,3,-0.1019,-3.94
-installment_rate,4,-0.1464,-5.66
-personal_status_sex,A91,-0.3174,-7.77
-personal_status_sex,A92,-0.2437,-5.96
-personal_status_sex,A93,0.1657,4.06
-personal_status_sex,A94,0.0693,1.69
-other_debtors,A101,0.0086,0.15
-other_debtors,A102,-0.5837,-10.56
-other_debtors,A103,0.456,8.25
-property,A121,0.468,4.6
-property,A122,0.0505,0.5
-property,A123,-0.0333,-0.33
-property,A124,-0.6808,-6.69
-age,"(18.999, 26.0]",-0.3467,-4.75
-age,"(26.0, 30.6]",-0.0683,-0.94
-age,"(30.6, 36.0]",0.1416,1.94
-age,"(36.0, 44.0]",0.2581,3.53
-age,"(44.0, 75.0]",0.1089,1.49
-other_installment_plans,A141,-0.7432,-16.09
-other_installment_plans,A142,-0.3187,-6.9
-other_installment_plans,A143,0.1765,3.82
-housing,A151,-0.4679,-5.94
-housing,A152,0.216,2.74
-housing,A153,-0.4977,-6.31
-job,A171,-0.8419,11.02
-job,A172,0.1019,-1.33
-job,A173,0.0427,-0.56
-job,A174,-0.2008,2.63
-foreign_worker,A201,-0.0436,-1.03
-foreign_worker,A202,1.5163,35.86
+checking_account_status,A11,-0.6988,-17.05
+checking_account_status,A12,-0.5258,-12.83
+checking_account_status,A13,0.4107,10.02
+checking_account_status,A14,1.1788,28.77
+duration_months,"(12.0, 15.0]",0.6497,15.24
+duration_months,"(15.0, 24.0]",-0.125,-2.93
+duration_months,"(24.0, 30.0]",-0.2731,-6.41
+duration_months,"(3.999, 12.0]",0.4686,10.99
+duration_months,"(30.0, 72.0]",-0.7306,-17.14
+credit_history,A30,-1.2807,-27.84
+credit_history,A31,-1.2529,-27.23
+credit_history,A32,-0.0437,-0.95
+credit_history,A33,-0.1789,-3.89
+credit_history,A34,0.6786,14.75
+purpose,A40,-0.3768,-10.23
+purpose,A41,0.9289,25.21
+purpose,A410,-0.4863,-13.2
+purpose,A42,-0.0744,-2.02
+purpose,A43,0.3554,9.65
+purpose,A44,-0.402,-10.91
+purpose,A45,-0.2835,-7.69
+purpose,A46,-0.3562,-9.67
+purpose,A48,0.6123,16.62
+purpose,A49,-0.1933,-5.25
+credit_amount,"(1244.8, 1880.6]",0.2663,3.35
+credit_amount,"(1880.6, 2760.8]",0.3051,3.83
+credit_amount,"(275.999, 1244.8]",-0.0868,-1.09
+credit_amount,"(2760.8, 4629.8]",0.048,0.6
+credit_amount,"(4629.8, 15945.0]",-0.4583,-5.76
+savings_account,A61,-0.1973,-4.36
+savings_account,A62,-0.2531,-5.6
+savings_account,A63,0.8647,19.12
+savings_account,A64,1.0528,23.28
+savings_account,A65,0.4596,10.17
+employment_duration,A71,-0.5926,-11.42
+employment_duration,A72,-0.4519,-8.7
+employment_duration,A73,0.006,0.11
+employment_duration,A74,0.4722,9.1
+employment_duration,A75,0.1987,3.83
+installment_rate,1,0.1162,4.51
+installment_rate,2,0.2527,9.81
+installment_rate,3,0.0907,3.52
+installment_rate,4,-0.1713,-6.65
+personal_status_sex,A91,-0.7478,-23.57
+personal_status_sex,A92,-0.2341,-7.38
+personal_status_sex,A93,0.2398,7.56
+personal_status_sex,A94,-0.0872,-2.75
+other_debtors,A101,0.0116,0.35
+other_debtors,A102,-0.7344,-21.82
+other_debtors,A103,0.5392,16.02
+property,A121,0.3889,5.34
+property,A122,-0.0149,-0.2
+property,A123,-0.0505,-0.69
+property,A124,-0.4757,-6.53
+age,"(18.999, 26.0]",-0.284,-5.42
+age,"(26.0, 30.0]",-0.1615,-3.09
+age,"(30.0, 36.0]",0.2293,4.38
+age,"(36.0, 44.0]",-0.0055,-0.11
+age,"(44.0, 75.0]",0.2975,5.68
+other_installment_plans,A141,-0.4539,-8.48
+other_installment_plans,A142,-0.7422,-13.87
+other_installment_plans,A143,0.137,2.56
+housing,A151,-0.2628,-0.65
+housing,A152,0.1268,0.31
+housing,A153,-0.346,-0.86
+job,A171,-0.4269,-0.28
+job,A172,0.0873,0.06
+job,A173,0.0754,0.05
+job,A174,-0.3413,-0.22
+foreign_worker,A201,-0.0388,-0.81
+foreign_worker,A202,1.4174,29.54
