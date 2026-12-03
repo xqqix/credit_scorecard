@@ -1,0 +1,11 @@
+﻿特征,PSI,稳定性
+education,0.0055,稳定
+limit_bal,0.015,稳定
+pay_latest,0.0214,稳定
+pay_avg,0.0177,稳定
+pay_max,0.0299,稳定
+overdue_cnt,0.0113,稳定
+util_rate,0.0065,稳定
+repay_avg,0.015,稳定
+repay_rate,0.0107,稳定
+模型分数,0.0202,稳定

@@ -1,17 +1,15 @@
 import pandas as pd
 import numpy as np
-from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 
 
 
 
+# ============================================================
+# 第 1 步：读数据
+# ============================================================
 data = pd.read_csv("D:/python_learning/评分卡·/data/taiwan_credit_default_readable.csv")
-# print(data.head())
-# print(data.info())
-# print(data.default_next_month.value_counts())
-# print(data['pay_0'].value_counts())
 
 # ============================================================
 # 第 2 步：行为特征工程  ← B卡核心新增
@@ -25,7 +23,6 @@ data['pay_latest']  =  data['pay_0']
 data['pay_avg'] = data[pay_cols].mean(axis=1)
 data['pay_max'] =  data[pay_cols].max(axis=1)
 data['overdue_cnt'] =  (data[pay_cols] > 0).sum(axis=1)
-# print(data[['pay_latest','pay_avg','pay_max','overdue_cnt']].head())
 
 #   3. 造 2 个账单特征（基于 bill_cols 和 limit_bal）：
 data['bill_avg']  = data[bill_cols].mean(axis=1)
@@ -40,16 +37,24 @@ data['repay_rate'] = data['repay_rate'].fillna(0)
 base_cols = ['sex','education','marriage','age','limit_bal']
 model_cols = base_cols + ['pay_latest','pay_avg','pay_max','overdue_cnt',
                           'bill_avg','util_rate','repay_avg','repay_rate']
-x = data[model_cols]
-y = data['default_next_month']
-# print(x.shape)
-# ============================================================
-# ============================================================
-# 第 3 步：切分 + WOE 分箱 + IV 筛选
-# ============================================================
 
-# --- 1. 切分---
-x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.3, random_state=42, stratify=y)
+# ============================================================
+# 第 3 步：OOT 跨时间切分 + WOE 分箱 + IV 筛选
+# ============================================================
+# --- 1. OOT 切分（替代随机 train_test_split）---
+# 真实风控按"申请/观察日期"切：早期样本做开发集(dev)，近期样本做跨时间验证集(OOT)，
+# 检验模型上线后跨时间的区分力是否衰减。
+# 本数据集无申请时间戳，按行序近似（前 70% dev / 后 30% OOT）；
+# 实际项目换成 data.sort_values('apply_date') 后再切即可。
+oot_ratio = 0.3
+split_idx = int(len(data) * (1 - oot_ratio))
+dev = data.iloc[:split_idx].reset_index(drop=True)
+oot = data.iloc[split_idx:].reset_index(drop=True)
+
+x_dev, y_dev = dev[model_cols], dev['default_next_month']
+x_oot, y_oot = oot[model_cols], oot['default_next_month']
+print('开发样本:', len(dev), ' 违约率:', round(y_dev.mean(), 4))
+print('OOT样本 :', len(oot), ' 违约率:', round(y_oot.mean(), 4))
 
 # --- 2. WOE/IV 函数---
 def calc_woe_iv(bins, y):
@@ -71,29 +76,28 @@ def calc_woe_iv(bins, y):
 numeric_cols = ['age', 'limit_bal', 'pay_avg', 'bill_avg',
                 'util_rate', 'repay_avg', 'repay_rate']
 
-# --- 4. 三个字典 + 循环算 IV ---
+# --- 4. 在 dev 上算分箱边界 / WOE / IV（OOT 只复用，不参与分箱计算）---
 iv_dict, bin_edges, woe_maps = {}, {}, {}
 
-for col in x_train.columns:
+for col in x_dev.columns:
     if col in numeric_cols:
-        series = x_train[col]
+        series = x_dev[col]
         _, edges = pd.qcut(series, q=5, retbins=True, duplicates='drop')
         bin_edges[col] = edges
-        bins_train = pd.cut(series, bins=edges, include_lowest=True).astype(str)
+        bins_dev = pd.cut(series, bins=edges, include_lowest=True).astype(str)
     else:
         bin_edges[col] = None
-        bins_train = x_train[col].astype(str)
+        bins_dev = x_dev[col].astype(str)
 
-    table, iv = calc_woe_iv(bins_train, y_train)
+    table, iv = calc_woe_iv(bins_dev, y_dev)
     iv_dict[col] = iv
     woe_maps[col] = dict(zip(table.index, table['woe']))
-    # print('%-14s IV = %.4f' % (col, iv))
 
 # --- 5. 筛 IV >= 0.02 ---
 selected = [col for col, iv in iv_dict.items() if iv >= 0.02]
-# print('\n保留的变量:', selected)
+print('保留变量:', selected)
 
-# --- 6. 转 WOE（训练/测试共用同一把尺子）---
+# --- 6. 转 WOE（dev / OOT 共用同一把尺子）---
 def to_woe(x):
     out = pd.DataFrame(index=x.index)
     for col in selected:
@@ -104,15 +108,14 @@ def to_woe(x):
         out[col] = bins.map(woe_maps[col]).fillna(0.0)
     return out
 
-x_train_woe = to_woe(x_train)
-x_test_woe  = to_woe(x_test)
-# print('\nx_train_woe:', x_train_woe.shape)
+x_dev_woe = to_woe(x_dev)
+x_oot_woe = to_woe(x_oot)
 
 # ============================================================
-# 第 5 步：逻辑回归 + 评分卡转换
+# 第 4 步：逻辑回归 + 评分卡转换（在 dev 上训练）
 # ============================================================
 estimator = LogisticRegression()
-estimator.fit(x_train_woe, y_train)
+estimator.fit(x_dev_woe, y_dev)
 
 PDO = 20
 B = PDO / np.log(2)
@@ -129,14 +132,10 @@ for i, col in enumerate(selected):
 
 scorecard_b = pd.DataFrame(rows)
 scorecard_b.to_csv('data/scorecard_b.csv', index=False, encoding='utf-8-sig')
-# print(scorecard_b.head(20))
 
 # ============================================================
-# 第 6 步：评估效果（KS / AUC / 评分分层）
+# 第 5 步：评估 —— dev 表现 + OOT 衰减对比
 # ============================================================
-train_score = A - B * estimator.decision_function(x_train_woe)
-test_score  = A - B * estimator.decision_function(x_test_woe)
-
 def calc_ks(y, score):
     df = pd.DataFrame({'y': np.asarray(y), 'score': np.asarray(score)})
     df = df.sort_values('score').reset_index(drop=True)
@@ -144,12 +143,63 @@ def calc_ks(y, score):
     df['cum_good'] = (df['y'] == 0).cumsum() / (df['y'] == 0).sum()
     return (df['cum_bad'] - df['cum_good']).abs().max()
 
-print('KS 训练集:', round(calc_ks(y_train, train_score), 4))
-print('KS 测试集:', round(calc_ks(y_test, test_score), 4))
-print('AUC 训练集:', round(roc_auc_score(y_train, -train_score), 4))
-print('AUC 测试集:', round(roc_auc_score(y_test, -test_score), 4))
+dev_score = A - B * estimator.decision_function(x_dev_woe)
+oot_score = A - B * estimator.decision_function(x_oot_woe)
 
-test_df = pd.DataFrame({'score': test_score, 'y': np.asarray(y_test)})
-test_df['档位'] = pd.qcut(test_df['score'], 5, labels=[1, 2, 3, 4, 5])
-tier = test_df.groupby('档位', observed=True)['y'].agg(人数='count', 坏客户数='sum', 坏客户率='mean')
+print('\n=== 模型区分力（dev vs OOT）===')
+print('KS  开发集:', round(calc_ks(y_dev, dev_score), 4), ' | OOT:', round(calc_ks(y_oot, oot_score), 4))
+print('AUC 开发集:', round(roc_auc_score(y_dev, -dev_score), 4), ' | OOT:', round(roc_auc_score(y_oot, -oot_score), 4))
+
+# OOT 评分分层
+oot_df = pd.DataFrame({'score': oot_score, 'y': np.asarray(y_oot)})
+oot_df['档位'] = pd.qcut(oot_df['score'], 5, labels=[1, 2, 3, 4, 5])
+tier = oot_df.groupby('档位', observed=True)['y'].agg(人数='count', 坏客户数='sum', 坏客户率='mean')
+print('\n=== OOT 评分分层 ===')
 print(tier)
+
+# ============================================================
+# 第 6 步：PSI 稳定性监控  ← 新增
+# 检验特征 / 模型分数在 dev 与 OOT 之间的分布偏移。
+# 判定标准：PSI < 0.1 稳定；0.1~0.25 轻微偏移需关注；> 0.25 不稳定。
+# ============================================================
+def calc_psi(dev_series, oot_series, is_numeric=True, n_bins=10):
+    """以 dev 为基准分布，计算 oot 相对 dev 的 PSI。"""
+    if is_numeric:
+        _, edges = pd.qcut(dev_series, q=n_bins, retbins=True, duplicates='drop')
+        edges = edges.astype(float)
+        edges[0] = -np.inf
+        edges[-1] = np.inf
+        dev_bin = pd.cut(dev_series, bins=edges)
+        oot_bin = pd.cut(oot_series, bins=edges)
+    else:
+        dev_bin = dev_series.astype(str)
+        oot_bin = oot_series.astype(str)
+
+    dev_pct = dev_bin.value_counts(normalize=True)
+    oot_pct = oot_bin.value_counts(normalize=True).reindex(dev_pct.index).fillna(0)
+
+    eps = 1e-4
+    dev_pct = (dev_pct + eps) / (dev_pct + eps).sum()
+    oot_pct = (oot_pct + eps) / (oot_pct + eps).sum()
+    return float(((oot_pct - dev_pct) * np.log(oot_pct / dev_pct)).sum())
+
+def psi_label(psi):
+    if psi < 0.1:  return '稳定'
+    if psi < 0.25: return '轻微偏移'
+    return '不稳定'
+
+# 各入选特征 PSI（原始值）
+psi_rows = []
+for col in selected:
+    is_num = col in numeric_cols
+    psi = calc_psi(x_dev[col], x_oot[col], is_numeric=is_num)
+    psi_rows.append({'特征': col, 'PSI': round(psi, 4), '稳定性': psi_label(psi)})
+
+# 模型分数 PSI
+score_psi = calc_psi(pd.Series(dev_score), pd.Series(oot_score), is_numeric=True)
+psi_rows.append({'特征': '模型分数', 'PSI': round(score_psi, 4), '稳定性': psi_label(score_psi)})
+
+psi_table = pd.DataFrame(psi_rows)
+psi_table.to_csv('data/psi_b.csv', index=False, encoding='utf-8-sig')
+print('\n=== PSI 稳定性（dev vs OOT）===')
+print(psi_table.to_string(index=False))
